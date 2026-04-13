@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembelajaran Tajwid</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 380px;
+    }
+    button {
+      padding: 10px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: green;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Belajar Tajwid</h2>
+  <h3 id="judul"></h3>
+  <p id="isi"></p>
+  <p id="contoh" style="color:green"></p>
+
+  <audio id="audio" controls></audio>
+
+  <div id="materi-btn">
+    <button onclick="nextMateri()">Materi Berikutnya</button>
+    <button onclick="startQuiz()">Mulai Quiz</button>
+  </div>
+
+  <div id="quiz" style="display:none"></div>
+  <div id="hasil" style="display:none"></div>
+</div>
+
+<script>
+const materi = [
+  { judul:"Izhar", isi:"Nun mati dibaca jelas", contoh:"مِنْهُ", audio:"https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3"},
+  { judul:"Idgham", isi:"Nun mati dilebur", contoh:"مَن يَقُولُ", audio:"https://cdn.islamic.network/quran/audio/128/ar.alafasy/2.mp3"},
+  { judul:"Iqlab", isi:"Nun mati jadi mim", contoh:"مِن بَعْدِ", audio:"https://cdn.islamic.network/quran/audio/128/ar.alafasy/3.mp3"},
+  { judul:"Ikhfa", isi:"Nun mati samar", contoh:"مِنْ رَبِّهِمْ", audio:"https://cdn.islamic.network/quran/audio/128/ar.alafasy/4.mp3"}
+];
+
+const quiz = [
+  { soal:"Apa hukum 'مِنْهُ'?", pilihan:["Izhar","Ikhfa","Idgham"], jawaban:"Izhar"},
+  { soal:"Apa hukum 'مِن بَعْدِ'?", pilihan:["Iqlab","Izhar","Ikhfa"], jawaban:"Iqlab"}
+];
+
+let i=0, qi=0, score=0;
+
+function tampilMateri(){
+  document.getElementById("judul").innerText = materi[i].judul;
+  document.getElementById("isi").innerText = materi[i].isi;
+  document.getElementById("contoh").innerText = materi[i].contoh;
+  document.getElementById("audio").src = materi[i].audio;
+}
+
+function nextMateri(){
+  i = (i+1)%materi.length;
+  tampilMateri();
+}
+
+function startQuiz(){
+  document.getElementById("materi-btn").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  tampilQuiz();
+}
+
+function tampilQuiz(){
+  let q = quiz[qi];
+  let html = "<h3>"+q.soal+"</h3>";
+  q.pilihan.forEach(function(p){
+    html += "<button onclick=\"jawab('" + p + "')\">" + p + "</button><br>";
+  });
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function jawab(p){
+  if(p===quiz[qi].jawaban) score++;
+  if(qi<quiz.length-1){
+    qi++;
+    tampilQuiz();
+  } else {
+    tampilHasil();
+  }
+}
+
+function tampilHasil(){
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("hasil").style.display="block";
+  document.getElementById("hasil").innerHTML =
+    "<h3>Skor</h3><p>"+score+"/"+quiz.length+"</p><button onclick='ulang()'>Ulangi</button>";
+}
+
+function ulang(){
+  score=0;
+  qi=0;
+  document.getElementById("hasil").style.display="none";
+  document.getElementById("materi-btn").style.display="block";
+}
+
+tampilMateri();
+</script>
+
+</body>
+</html>
